@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>怪奇物语：霍金斯的秘密</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Netflix 风格开场动画 -->
+    <div id="netflix-intro" class="netflix-intro">
+        <div class="netflix-text">NETFLIX</div>
+        <div class="red-bar"></div>
+    </div>
+
+    <!-- 游戏标题画面 -->
+    <div id="title-screen" class="title-screen hidden">
+        <div class="title-container">
+            <h1 class="main-title">STRANGER THINGS</h1>
+            <h2 class="sub-title">霍金斯的秘密</h2>
+            <p class="tagline">1983年，印第安纳州霍金斯镇。一个男孩失踪了，而真相隐藏在黑暗中...</p>
+            <button id="start-btn" class="retro-btn">开始游戏</button>
+        </div>
+        <div class="flicker-overlay"></div>
+    </div>
+
+    <!-- 角色选择 -->
+    <div id="character-select" class="character-select hidden">
+        <h2 class="section-title">选择你的角色</h2>
+        <div class="character-grid">
+            <div class="character-card" data-character="mike">
+                <div class="character-avatar">👦</div>
+                <h3>迈克</h3>
+                <p class="character-desc">天生的领导者，擅长团结团队</p>
+                <div class="character-ability">能力：领导力 - 能说服他人跟随</div>
+            </div>
+            <div class="character-card" data-character="lucas">
+                <div class="character-avatar">👦🏾</div>
+                <h3>卢卡斯</h3>
+                <p class="character-desc">实用主义者，永远准备战斗</p>
+                <div class="character-ability">能力：弹弓 - 远程攻击与干扰</div>
+            </div>
+            <div class="character-card" data-character="dustin">
+                <div class="character-avatar">🧑‍🦱</div>
+                <h3>达斯汀</h3>
+                <p class="character-desc">智慧担当，吐槽之王</p>
+                <div class="character-ability">能力：智慧 - 破解谜题与制作道具</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主游戏界面 -->
+    <div id="game-screen" class="game-screen hidden">
+        <!-- 顶部状态栏 -->
+        <div class="status-bar">
+            <div class="current-character">
+                <span id="char-avatar">👦</span>
+                <span id="char-name">迈克</span>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">线索:</span>
+                    <span id="clue-count">0</span>/12
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">信任度:</span>
+                    <div class="trust-bar">
+                        <div id="trust-fill" class="trust-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="notebook-btn" class="icon-btn">📓</button>
+        </div>
+
+        <!-- 场景显示区 -->
+        <div class="scene-container">
+            <div id="scene-visual" class="scene-visual"></div>
+            <div id="scene-text" class="scene-text"></div>
+        </div>
+
+        <!-- 选择区 -->
+        <div id="choices-container" class="choices-container"></div>
+
+        <!-- 线索手册弹窗 -->
+        <div id="notebook-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📓 线索手册</h2>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div id="clues-list" class="clues-list"></div>
+            </div>
+        </div>
+
+        <!-- 角色切换提示 -->
+        <div id="character-switch" class="character-switch hidden">
+            <div class="switch-animation">
+                <div class="switch-character">👦</div>
+                <div class="switch-text">切换到</div>
+                <div class="switch-name">卢卡斯</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局画面 -->
+    <div id="ending-screen" class="ending-screen hidden">
+        <div class="ending-content">
+            <h2 id="ending-title"></h2>
+            <p id="ending-text"></p>
+            <div class="ending-stats">
+                <p>收集线索: <span id="ending-clues"></span>/12</p>
+                <p>游戏时长: <span id="ending-time"></span></p>
+            </div>
+            <button id="restart-btn" class="retro-btn">再次游戏</button>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="synth-sound" preload="auto">
+        <source src="assets/synth.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/game.js"></script>
+</body>
+</html>
