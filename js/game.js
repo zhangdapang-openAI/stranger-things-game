@@ -10,8 +10,7 @@ const GameState = {
     clues: [],
     trustLevel: 50,
     choices: {},
-    startTime: null,
-    gameData: null
+    startTime: null
 };
 
 // ===== 角色数据 =====
@@ -20,25 +19,29 @@ const Characters = {
         name: '迈克',
         avatar: '👦',
         ability: '领导力',
-        description: '天生的领导者，擅长团结团队'
+        description: '天生的领导者，擅长团结团队',
+        unlocked: true
     },
     lucas: {
         name: '卢卡斯',
         avatar: '👦🏾',
         ability: '弹弓',
-        description: '实用主义者，永远准备战斗'
+        description: '实用主义者，永远准备战斗',
+        unlocked: true
     },
     dustin: {
         name: '达斯汀',
         avatar: '🧑‍🦱',
         ability: '智慧',
-        description: '智慧担当，吐槽之王'
+        description: '智慧担当，吐槽之王',
+        unlocked: true
     },
     eleven: {
         name: '小十一',
         avatar: '👩‍🦲',
         ability: '超能力',
-        description: '拥有心灵感应和念力'
+        description: '拥有心灵感应和念力',
+        unlocked: false
     }
 };
 
@@ -54,8 +57,8 @@ const Scenes = {
                <p class="dialogue">迈克（DM）："威尔，你的精灵法师最后一击——需要投出15以上。"</p>
                <p>威尔紧张地搓搓手，掷出骰子……</p>`,
         choices: [
-            { text: 'A. 诚实投出10 - 失败', next: 'scene1_fail', effect: 'honest' },
-            { text: 'B. 偷偷拨动骰子到20 - 成功', next: 'scene1_cheat', effect: 'cheat' }
+            { text: 'A. 诚实投出10 - 失败', next: 'scene1_fail' },
+            { text: 'B. 偷偷拨动骰子到20 - 成功', next: 'scene1_cheat' }
         ]
     },
     scene1_fail: {
@@ -180,6 +183,21 @@ const Scenes = {
             { text: '先回去找更多线索', next: 'scene4_forest' }
         ]
     },
+    scene4_lab_sneak: {
+        id: 'scene4_lab_sneak',
+        title: '实验室外围',
+        visual: '👁️',
+        text: `<p>你们悄悄靠近实验室围墙。</p>
+               <p>透过铁丝网，你们看到几个穿白大褂的人在搬运什么东西。</p>
+               <p class="dialogue">达斯汀（小声）："他们在干什么？"</p>
+               <p>突然，一个保安朝你们这边走来。</p>
+               <p class="dialogue">卢卡斯："快跑！"</p>
+               <p>你们匆忙逃离，但已经看到了足够多的线索。</p>`,
+        addClue: 'lab_workers',
+        choices: [
+            { text: '去树林继续寻找', next: 'scene4_forest' }
+        ]
+    },
     scene4_railway: {
         id: 'scene4_railway',
         title: '废弃铁路',
@@ -244,6 +262,50 @@ const Scenes = {
             { text: '先带她离开这里', next: 'scene5' }
         ]
     },
+    scene4_ask_will: {
+        id: 'scene4_ask_will',
+        title: '询问威尔',
+        visual: '❓',
+        text: `<p>迈克蹲下来，看着十一的眼睛。</p>
+               <p class="dialogue">迈克："十一，我们在找一个朋友。他叫威尔，穿着蓝色外套。你见过他吗？"</p>
+               <p>十一低下头，沉默了很久。</p>
+               <p class="dialogue">十一（轻声）："威尔……在另一边。"</p>
+               <p>迈克和卢卡斯对视一眼。</p>
+               <p class="dialogue">迈克："另一边？什么意思？"</p>`,
+        choices: [
+            { text: '带她回迈克家', next: 'scene5' }
+        ]
+    },
+    scene4_push: {
+        id: 'scene4_push',
+        title: '继续追问',
+        visual: '😰',
+        text: `<p>卢卡斯继续追问：</p>
+               <p class="dialogue">卢卡斯："你从哪里逃出来的？是不是实验室？"</p>
+               <p>十一突然捂住耳朵，开始发抖。</p>
+               <p class="dialogue">迈克："卢卡斯，够了！你看她吓坏了！"</p>
+               <p>十一蜷缩成一团，嘴里念叨着："坏……坏人……"</p>
+               <p>迈克轻轻拍着她的背，试图让她平静下来。</p>`,
+        trustChange: -10,
+        choices: [
+            { text: '安慰她', next: 'scene4a' }
+        ]
+    },
+    scene4_ask_place: {
+        id: 'scene4_ask_place',
+        title: '询问坏地方',
+        visual: '🌑',
+        text: `<p>迈克追问：</p>
+               <p class="dialogue">迈克："十一，'坏地方'是什么意思？威尔在那里吗？"</p>
+               <p>十一抬起头，眼中充满恐惧。</p>
+               <p class="dialogue">十一："逆……世界。黑暗。怪物。"</p>
+               <p>你们面面相觑。逆世界？那是什么？</p>
+               <p class="dialogue">达斯汀："听起来像龙与地下城里的设定……"</p>`,
+        addClue: 'upside_down_hint',
+        choices: [
+            { text: '带她回迈克家', next: 'scene5' }
+        ]
+    },
     scene5: {
         id: 'scene5',
         title: '地下室会议',
@@ -259,6 +321,20 @@ const Scenes = {
         choices: [
             { text: '拼凑线索：血迹布 + 西装男 + 十一的病号服', next: 'scene5_connect', puzzle: true },
             { text: '先让十一休息', next: 'scene5_rest' }
+        ]
+    },
+    scene5_rest: {
+        id: 'scene5_rest',
+        title: '休息',
+        visual: '💤',
+        text: `<p>你们决定先让十一休息。</p>
+               <p>十一蜷缩在毯子里，很快睡着了。</p>
+               <p class="dialogue">达斯汀："我们应该明天再问她。"</p>
+               <p class="dialogue">卢卡斯："但威尔可能等不了那么久……"</p>
+               <p>迈克看着熟睡的十一，若有所思。</p>
+               <p class="dialogue">迈克："她一定知道些什么。我们要有耐心。"</p>`,
+        choices: [
+            { text: '等到明天', next: 'scene5_connect' }
         ]
     },
     scene5_connect: {
@@ -392,6 +468,20 @@ const Scenes = {
             { text: '快跑！', next: 'scene8_chase' }
         ]
     },
+    scene7c: {
+        id: 'scene7c',
+        title: '超市遭遇战',
+        visual: '🧥',
+        text: `<p>你们给十一买了一件大大的外套，把她整个裹住。</p>
+               <p>她看起来像个会走路的睡袋。</p>
+               <p class="dialogue">达斯汀："这样应该没人能认出她了。"</p>
+               <p class="dialogue">十一（闷闷地）："……看不见。"</p>
+               <p>你们刚走出超市，一辆黑色轿车缓缓驶过。</p>
+               <p>但他们没有注意到这个"会走路的睡袋"。</p>`,
+        choices: [
+            { text: '跑向树林', next: 'scene8' }
+        ]
+    },
     scene8: {
         id: 'scene8',
         title: '逃亡',
@@ -403,6 +493,32 @@ const Scenes = {
         choices: [
             { text: '躲进一个树洞', next: 'scene8_hide' },
             { text: '继续跑向迈克家', next: 'scene8_run' }
+        ]
+    },
+    scene8_hide: {
+        id: 'scene8_hide',
+        title: '躲藏',
+        visual: '🕳️',
+        text: `<p>你们躲进一个巨大的树洞。</p>
+               <p>十一用超能力感知外面的情况。</p>
+               <p class="dialogue">十一："他们……走了。"</p>
+               <p>你们松了一口气，但知道不能久留。</p>
+               <p class="dialogue">迈克："我们得想办法救威尔。"</p>`,
+        choices: [
+            { text: '制定计划', next: 'scene9' }
+        ]
+    },
+    scene8_run: {
+        id: 'scene8_run',
+        title: '奔跑',
+        visual: '🏃',
+        text: `<p>你们继续奔跑，终于到达迈克家。</p>
+               <p>你们冲进地下室，大口喘气。</p>
+               <p class="dialogue">达斯汀："我们……我们甩掉他们了吗？"</p>
+               <p>迈克点点头，但表情严肃。</p>
+               <p class="dialogue">迈克："我们得想办法救威尔。不能再等了。"</p>`,
+        choices: [
+            { text: '制定计划', next: 'scene9' }
         ]
     },
     scene8_chase: {
@@ -466,6 +582,20 @@ const Scenes = {
             { text: '进入逆世界', next: 'scene10' }
         ]
     },
+    scene9_random: {
+        id: 'scene9_random',
+        title: '潜入实验室',
+        visual: '🏢',
+        text: `<p>你们随意分配了任务。</p>
+               <p>迈克负责照明，达斯汀断后，卢卡斯探路，十一……十一只是跟着。</p>
+               <p>你们小心翼翼地穿过实验室。</p>
+               <p class="dialogue">卢卡斯（小声）："这边走。"</p>
+               <p>你们差点被一个保安发现，但及时躲进了储藏室。</p>
+               <p>最终，你们还是找到了传送门。</p>`,
+        choices: [
+            { text: '进入逆世界', next: 'scene10' }
+        ]
+    },
     scene10: {
         id: 'scene10',
         title: '逆世界',
@@ -480,6 +610,35 @@ const Scenes = {
             { text: '朝声音方向前进（更快找到威尔，但风险更高）', next: 'scene10_direct', risk: true },
             { text: '绕路走，保持隐蔽（安全，但可能错过威尔）', next: 'scene10_sneak' },
             { text: '让十一用超能力定位（消耗她的力量，但精准）', next: 'scene10_power' }
+        ]
+    },
+    scene10_direct: {
+        id: 'scene10_direct',
+        title: '直接前进',
+        visual: '⚠️',
+        text: `<p>你们决定直接朝声音方向前进。</p>
+               <p>逆世界里的一切都扭曲而诡异。</p>
+               <p>墙壁覆盖着黏腻的物质，空气中弥漫着腐烂的气味。</p>
+               <p class="dialogue">迈克："威尔！你在哪里？"</p>
+               <p>突然，你们听到了回应：</p>
+               <p class="dialogue">威尔（虚弱）："迈克……我在这里……"</p>
+               <p>声音来自前方——但那里也传来怪物的嘶吼。</p>`,
+        choices: [
+            { text: '冲向威尔', next: 'scene11' }
+        ]
+    },
+    scene10_sneak: {
+        id: 'scene10_sneak',
+        title: '隐蔽前进',
+        visual: '🐾',
+        text: `<p>你们决定绕路，保持隐蔽。</p>
+               <p>十一用超能力感知怪物的位置，带领你们避开危险。</p>
+               <p>你们走得很慢，但很安全。</p>
+               <p class="dialogue">十一（轻声）："威尔……在那边。"</p>
+               <p>她指向一座看起来像学校的建筑。</p>
+               <p class="dialogue">迈克："那是我们的学校！在逆世界里！"</p>`,
+        choices: [
+            { text: '前往学校', next: 'scene11' }
         ]
     },
     scene10_power: {
@@ -602,6 +761,14 @@ const Clues = {
     upside_down_project: {
         name: '逆世界项目',
         desc: '布伦纳博士的秘密实验项目，涉及传送门和另一个维度。'
+    },
+    lab_workers: {
+        name: '实验室工作人员',
+        desc: '在实验室外围看到的穿白大褂的工作人员。'
+    },
+    upside_down_hint: {
+        name: '逆世界暗示',
+        desc: '十一提到的"坏地方"和"逆世界"。'
     }
 };
 
@@ -624,40 +791,72 @@ const Endings = {
     }
 };
 
-// ===== DOM 元素 =====
-const Elements = {
-    netflixIntro: document.getElementById('netflix-intro'),
-    titleScreen: document.getElementById('title-screen'),
-    characterSelect: document.getElementById('character-select'),
-    gameScreen: document.getElementById('game-screen'),
-    endingScreen: document.getElementById('ending-screen'),
-    startBtn: document.getElementById('start-btn'),
-    restartBtn: document.getElementById('restart-btn'),
-    notebookBtn: document.getElementById('notebook-btn'),
-    notebookModal: document.getElementById('notebook-modal'),
-    closeModalBtn: document.querySelector('.close-btn'),
-    sceneVisual: document.getElementById('scene-visual'),
-    sceneText: document.getElementById('scene-text'),
-    choicesContainer: document.getElementById('choices-container'),
-    charAvatar: document.getElementById('char-avatar'),
-    charName: document.getElementById('char-name'),
-    clueCount: document.getElementById('clue-count'),
-    trustFill: document.getElementById('trust-fill'),
-    cluesList: document.getElementById('clues-list'),
-    characterSwitch: document.getElementById('character-switch'),
-    endingTitle: document.getElementById('ending-title'),
-    endingText: document.getElementById('ending-text'),
-    endingClues: document.getElementById('ending-clues'),
-    endingTime: document.getElementById('ending-time')
-};
+// ===== DOM 元素缓存 =====
+let Elements = {};
+
+function initElements() {
+    Elements = {
+        netflixIntro: document.getElementById('netflix-intro'),
+        titleScreen: document.getElementById('title-screen'),
+        characterSelect: document.getElementById('character-select'),
+        gameScreen: document.getElementById('game-screen'),
+        endingScreen: document.getElementById('ending-screen'),
+        startBtn: document.getElementById('start-btn'),
+        restartBtn: document.getElementById('restart-btn'),
+        notebookBtn: document.getElementById('notebook-btn'),
+        notebookModal: document.getElementById('notebook-modal'),
+        closeModalBtn: document.querySelector('#notebook-modal .close-btn'),
+        sceneVisual: document.getElementById('scene-visual'),
+        sceneText: document.getElementById('scene-text'),
+        choicesContainer: document.getElementById('choices-container'),
+        charAvatar: document.getElementById('char-avatar'),
+        charName: document.getElementById('char-name'),
+        clueCount: document.getElementById('clue-count'),
+        trustFill: document.getElementById('trust-fill'),
+        cluesList: document.getElementById('clues-list'),
+        characterSwitch: document.getElementById('character-switch'),
+        endingTitle: document.getElementById('ending-title'),
+        endingText: document.getElementById('ending-text'),
+        endingClues: document.getElementById('ending-clues'),
+        endingTime: document.getElementById('ending-time')
+    };
+}
 
 // ===== 游戏初始化 =====
 function initGame() {
+    // 初始化 DOM 元素
+    initElements();
+    
+    // 检查必要元素
+    if (!Elements.startBtn) {
+        console.error('Start button not found');
+        return;
+    }
+    
     // 绑定事件
     Elements.startBtn.addEventListener('click', showCharacterSelect);
-    Elements.restartBtn.addEventListener('click', restartGame);
-    Elements.notebookBtn.addEventListener('click', showNotebook);
-    Elements.closeModalBtn.addEventListener('click', hideNotebook);
+    
+    if (Elements.restartBtn) {
+        Elements.restartBtn.addEventListener('click', restartGame);
+    }
+    
+    if (Elements.notebookBtn) {
+        Elements.notebookBtn.addEventListener('click', showNotebook);
+    }
+    
+    // 关闭按钮事件
+    if (Elements.closeModalBtn) {
+        Elements.closeModalBtn.addEventListener('click', hideNotebook);
+    }
+    
+    // 点击模态框外部关闭
+    if (Elements.notebookModal) {
+        Elements.notebookModal.addEventListener('click', (e) => {
+            if (e.target === Elements.notebookModal) {
+                hideNotebook();
+            }
+        });
+    }
     
     // 角色选择
     document.querySelectorAll('.character-card').forEach(card => {
@@ -666,56 +865,71 @@ function initGame() {
     
     // Netflix 开场动画结束后显示标题
     setTimeout(() => {
-        Elements.netflixIntro.classList.add('hidden');
-        Elements.titleScreen.classList.remove('hidden');
+        if (Elements.netflixIntro) {
+            Elements.netflixIntro.classList.add('hidden');
+        }
+        if (Elements.titleScreen) {
+            Elements.titleScreen.classList.remove('hidden');
+        }
         playSynthSound();
     }, 3500);
 }
 
 // ===== 音效 =====
 function playSynthSound() {
-    // 创建简单的合成器音效
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.type = 'sawtooth';
-    oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.5);
-    
-    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.5);
+        
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+    } catch (e) {
+        console.log('Audio not supported');
+    }
 }
 
 function playSwitchSound() {
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(110, audioContext.currentTime + 0.3);
-    
-    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.3);
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.type = 'square';
+        oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(110, audioContext.currentTime + 0.3);
+        
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+    } catch (e) {
+        console.log('Audio not supported');
+    }
 }
 
 // ===== 场景切换 =====
 function showCharacterSelect() {
-    Elements.titleScreen.classList.add('hidden');
-    Elements.characterSelect.classList.remove('hidden');
+    if (Elements.titleScreen) {
+        Elements.titleScreen.classList.add('hidden');
+    }
+    if (Elements.characterSelect) {
+        Elements.characterSelect.classList.remove('hidden');
+    }
     playSynthSound();
 }
 
@@ -727,7 +941,10 @@ function selectCharacter(characterId) {
     document.querySelectorAll('.character-card').forEach(card => {
         card.classList.remove('selected');
     });
-    document.querySelector(`[data-character="${characterId}"]`).classList.add('selected');
+    const selectedCard = document.querySelector(`[data-character="${characterId}"]`);
+    if (selectedCard) {
+        selectedCard.classList.add('selected');
+    }
     
     // 延迟后进入游戏
     setTimeout(() => {
@@ -736,8 +953,12 @@ function selectCharacter(characterId) {
 }
 
 function startGame() {
-    Elements.characterSelect.classList.add('hidden');
-    Elements.gameScreen.classList.remove('hidden');
+    if (Elements.characterSelect) {
+        Elements.characterSelect.classList.add('hidden');
+    }
+    if (Elements.gameScreen) {
+        Elements.gameScreen.classList.remove('hidden');
+    }
     
     updateCharacterUI();
     loadScene('scene1');
@@ -745,8 +966,14 @@ function startGame() {
 
 function updateCharacterUI() {
     const char = Characters[GameState.currentCharacter];
-    Elements.charAvatar.textContent = char.avatar;
-    Elements.charName.textContent = char.name;
+    if (!char) return;
+    
+    if (Elements.charAvatar) {
+        Elements.charAvatar.textContent = char.avatar;
+    }
+    if (Elements.charName) {
+        Elements.charName.textContent = char.name;
+    }
 }
 
 // ===== 场景加载 =====
@@ -754,20 +981,28 @@ function loadScene(sceneId) {
     const scene = Scenes[sceneId];
     if (!scene) {
         console.error('Scene not found:', sceneId);
+        // 如果场景不存在，显示错误并返回主菜单
+        showNotification('场景加载错误，请重新开始');
         return;
     }
     
     GameState.currentScene = sceneId;
     
     // 更新视觉
-    Elements.sceneVisual.textContent = scene.visual;
-    Elements.sceneText.innerHTML = scene.text;
+    if (Elements.sceneVisual) {
+        Elements.sceneVisual.textContent = scene.visual || '❓';
+    }
+    if (Elements.sceneText) {
+        Elements.sceneText.innerHTML = scene.text || '<p>场景加载中...</p>';
+    }
     
     // 清除旧选择
-    Elements.choicesContainer.innerHTML = '';
+    if (Elements.choicesContainer) {
+        Elements.choicesContainer.innerHTML = '';
+    }
     
     // 添加新选择
-    if (scene.choices) {
+    if (scene.choices && Elements.choicesContainer) {
         scene.choices.forEach((choice, index) => {
             const btn = document.createElement('button');
             btn.className = 'choice-btn';
@@ -780,7 +1015,11 @@ function loadScene(sceneId) {
     
     // 处理特殊效果
     if (scene.addClue) {
-        addClue(scene.addClue);
+        if (Array.isArray(scene.addClue)) {
+            scene.addClue.forEach(clueId => addClue(clueId));
+        } else {
+            addClue(scene.addClue);
+        }
     }
     
     if (scene.trustChange) {
@@ -796,7 +1035,7 @@ function loadScene(sceneId) {
     }
     
     if (scene.autoNext) {
-        checkEnding();
+        setTimeout(() => checkEnding(), 1000);
     }
     
     // 滚动到顶部
@@ -804,6 +1043,8 @@ function loadScene(sceneId) {
 }
 
 function makeChoice(choice) {
+    if (!choice) return;
+    
     // 保存选择
     GameState.choices[GameState.currentScene] = choice;
     
@@ -825,29 +1066,35 @@ function makeChoice(choice) {
 
 // ===== 线索系统 =====
 function addClue(clueId) {
-    if (!GameState.clues.includes(clueId) && Clues[clueId]) {
+    if (!clueId || !Clues[clueId]) return;
+    
+    if (!GameState.clues.includes(clueId)) {
         GameState.clues.push(clueId);
         updateClueUI();
-        
-        // 显示获得线索提示
         showNotification(`获得线索: ${Clues[clueId].name}`);
     }
 }
 
 function updateClueUI() {
-    Elements.clueCount.textContent = GameState.clues.length;
+    if (Elements.clueCount) {
+        Elements.clueCount.textContent = GameState.clues.length;
+    }
 }
 
 function showNotebook() {
+    if (!Elements.cluesList || !Elements.notebookModal) return;
+    
     Elements.cluesList.innerHTML = '';
     
     // 显示已收集的线索
     GameState.clues.forEach(clueId => {
         const clue = Clues[clueId];
-        const item = document.createElement('div');
-        item.className = 'clue-item';
-        item.innerHTML = `<h4>${clue.name}</h4><p>${clue.desc}</p>`;
-        Elements.cluesList.appendChild(item);
+        if (clue) {
+            const item = document.createElement('div');
+            item.className = 'clue-item';
+            item.innerHTML = `<h4>${clue.name}</h4><p>${clue.desc}</p>`;
+            Elements.cluesList.appendChild(item);
+        }
     });
     
     // 显示未解锁的线索槽位
@@ -863,41 +1110,51 @@ function showNotebook() {
 }
 
 function hideNotebook() {
-    Elements.notebookModal.classList.add('hidden');
+    if (Elements.notebookModal) {
+        Elements.notebookModal.classList.add('hidden');
+    }
 }
 
 // ===== 信任度系统 =====
 function updateTrust(change) {
     GameState.trustLevel = Math.max(0, Math.min(100, GameState.trustLevel + change));
-    Elements.trustFill.style.width = `${GameState.trustLevel}%`;
+    if (Elements.trustFill) {
+        Elements.trustFill.style.width = `${GameState.trustLevel}%`;
+    }
 }
 
 // ===== 角色系统 =====
 function unlockCharacter(characterId) {
-    if (!Characters[characterId].unlocked) {
+    if (Characters[characterId] && !Characters[characterId].unlocked) {
         Characters[characterId].unlocked = true;
         showNotification(`解锁角色: ${Characters[characterId].name}`);
     }
 }
 
 function switchCharacter(characterId) {
-    const oldChar = GameState.currentCharacter;
+    if (!Characters[characterId]) return;
+    
     GameState.currentCharacter = characterId;
     
     // 显示切换动画
-    const switchDiv = Elements.characterSwitch;
-    const char = Characters[characterId];
-    
-    switchDiv.querySelector('.switch-character').textContent = char.avatar;
-    switchDiv.querySelector('.switch-name').textContent = char.name;
-    
-    switchDiv.classList.remove('hidden');
-    playSwitchSound();
-    
-    setTimeout(() => {
-        switchDiv.classList.add('hidden');
+    if (Elements.characterSwitch) {
+        const char = Characters[characterId];
+        const switchChar = Elements.characterSwitch.querySelector('.switch-character');
+        const switchName = Elements.characterSwitch.querySelector('.switch-name');
+        
+        if (switchChar) switchChar.textContent = char.avatar;
+        if (switchName) switchName.textContent = char.name;
+        
+        Elements.characterSwitch.classList.remove('hidden');
+        playSwitchSound();
+        
+        setTimeout(() => {
+            Elements.characterSwitch.classList.add('hidden');
+            updateCharacterUI();
+        }, 2000);
+    } else {
         updateCharacterUI();
-    }, 2000);
+    }
 }
 
 // ===== 结局判定 =====
@@ -918,17 +1175,31 @@ function checkEnding() {
 }
 
 function showEnding(ending) {
-    Elements.gameScreen.classList.add('hidden');
-    Elements.endingScreen.classList.remove('hidden');
+    if (!ending) return;
     
-    Elements.endingTitle.textContent = ending.title;
-    Elements.endingText.textContent = ending.text;
-    Elements.endingClues.textContent = GameState.clues.length;
+    if (Elements.gameScreen) {
+        Elements.gameScreen.classList.add('hidden');
+    }
+    if (Elements.endingScreen) {
+        Elements.endingScreen.classList.remove('hidden');
+    }
     
-    const duration = Math.floor((Date.now() - GameState.startTime) / 1000);
+    if (Elements.endingTitle) {
+        Elements.endingTitle.textContent = ending.title || '结局';
+    }
+    if (Elements.endingText) {
+        Elements.endingText.textContent = ending.text || '游戏结束';
+    }
+    if (Elements.endingClues) {
+        Elements.endingClues.textContent = GameState.clues.length;
+    }
+    
+    const duration = GameState.startTime ? Math.floor((Date.now() - GameState.startTime) / 1000) : 0;
     const minutes = Math.floor(duration / 60);
     const seconds = duration % 60;
-    Elements.endingTime.textContent = `${minutes}分${seconds}秒`;
+    if (Elements.endingTime) {
+        Elements.endingTime.textContent = `${minutes}分${seconds}秒`;
+    }
 }
 
 // ===== 重新开始 =====
@@ -943,12 +1214,18 @@ function restartGame() {
     
     // 重置角色解锁状态
     Object.keys(Characters).forEach(key => {
-        Characters[key].unlocked = false;
+        if (key !== 'mike' && key !== 'lucas' && key !== 'dustin') {
+            Characters[key].unlocked = false;
+        }
     });
     
     // 重置UI
-    Elements.endingScreen.classList.add('hidden');
-    Elements.titleScreen.classList.remove('hidden');
+    if (Elements.endingScreen) {
+        Elements.endingScreen.classList.add('hidden');
+    }
+    if (Elements.titleScreen) {
+        Elements.titleScreen.classList.remove('hidden');
+    }
     
     updateClueUI();
     updateTrust(0);
@@ -962,7 +1239,7 @@ function showNotification(text) {
         top: 20px;
         right: 20px;
         background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
-        border: 2px solid var(--primary-red);
+        border: 2px solid #E50914;
         border-radius: 10px;
         padding: 1rem 1.5rem;
         color: #fff;
